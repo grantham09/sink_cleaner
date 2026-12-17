@@ -1,4 +1,4 @@
-"""Wrap-around pull-down faucet prototype. All dimensions in mm.
+"""Push-on pull-down faucet prototype. All dimensions in mm.
 
 Face plane z=0, upward positive. The rotor uses its original local coordinates.
 """
@@ -7,7 +7,7 @@ import webbrowser
 from dataclasses import dataclass
 from math import cos, sin, radians, sqrt, tan, hypot
 from pathlib import Path
-from build123d import Box, Compound, Color, Pos, Rot, Torus, export_step, export_stl
+from build123d import Compound, Color, Pos, Rot, Torus, export_step, export_stl
 from sprayer import Design, turned, drill, model, coupon, keeper
 
 OUT = Path("pull_down")
@@ -17,9 +17,7 @@ PATTERNS = {"reach": (4, 10), "standard": (8, 16), "steep": (14, 22)}
 @dataclass(frozen=True)
 class Fit:
     face: float = 43
-    neck: float = 26.5
     recess: float = 15  # clearance depth for a protruding aerator
-    neck_height: float = 83  # layout only, straps set this on the real head
     base: float = -66  # position of the bottom of the rotor relative to faucet face
     pull: float = 191  # hand-held displacement down from the dock
     height: float = 11.5*25.4
@@ -28,54 +26,65 @@ class Fit:
     depth: float = 8.5*25.4
 
     def __post_init__(self):
-        if not (41 <= self.face <= 45 and 25 <= self.neck <= 28
-                and 12 <= self.recess <= 18 and self.base == -66 and self.neck_height >= 30):
+        if not (42 <= self.face <= 44
+                and 12 <= self.recess <= 18 and self.base == -66):
             raise ValueError("Check mount dimensions before going outside the design range")
 
-def collar_half(f):
-    """Identical halves mate at y=±0.5. Two M3 screws cross the seam."""
-    half = Pos(0, 18.75, 3.5)*Box(19, 35.5, 7)
-    half += Pos(0, 4.5, 3.5)*Box(53, 8, 7)
-    half += turned([(1, 0), (20, 0), (20, 7), (1, 7)]) & (Pos(0, 11, 3.5)*Box(44, 21, 12))
-    half -= drill((0, 0, -1), (0, 0, 1), f.neck+3, 12)
-    half -= Pos(0, 31, 3.5)*Box(12, 4, 14)
-    for x in [-22, 22]:
-        half -= drill((x, -1, 3.5), (0, 1, 0), 3.6, 12)
-    return half
+
+# All grip dimensions are radial. The soft 38 ID x 4 ring stretches over
+# the rim inside the pocket. The rigid lip must never clamp the finish.
+GRIP_ID = 38
+GRIP_SECTION = 4
+VENT_COUNT = 6
+
+
+def socket_profile(f):
+    """Common cross section from the outer wall to the face stop, in (r,z)."""
+    rim = f.face / 2
+    mouth = rim + 0.7
+    pocket = rim + GRIP_SECTION + 0.35
+    outside = pocket + 2.35
+    return [
+        (outside, -2), (outside, 6), (outside+1.5, 7.5),  # finger lip
+        (outside+1.5, 10.5), (outside+0.5, 11.5),
+        (mouth+1.5, 11.5), (mouth, 10), (mouth, 8.7),
+        (mouth+0.3, 8.4), (pocket-2.8, 8.4), (pocket, 5.6),
+        (pocket, 2), (mouth, 2), (mouth, 0), (rim-2, 0),
+    ]
+
+
+def grip_ring():
+    """Show the purchased grip ring at rest, before inserting the faucet."""
+    return Pos(Z=4)*Torus((GRIP_ID+GRIP_SECTION)/2, GRIP_SECTION/2)
 
 
 def catcher(f):
-    """One print, with integral bearing, axial feed, annular gallery and four ports."""
-    lip = f.face/2 + 1.5
-    seat = f.face/2 - 2
-    # Print with the O-ring end on the bed. Keep the feed blind below the ports.
+    """Integral bearing, axial feed, annular gallery and vented push-on socket."""
+    profile = socket_profile(f)
+    outside, seat = profile[0][0], profile[-1][0]
+    barrel = seat + 4
+    # The feed ends above the foot. The flared cup leaves a finger grip above the vents.
     cup = turned([(0,-73), (7.6,-73), (8,-72.6), (8,-70.8),
                   (7,-70.8), (7,-68.1), (8,-67.1), (8,-66), (10,-64),
                   (10,-54.5), (7.5,-52), (7.5,-46), (10,-43.5),
-                  (10,-33.6), (11.6,-33.6), (lip+3, -33.6+lip+3-11.6),
-                  (lip+3,8), (0,8)])
-    wings = turned([(0, -36), (6, -36), (38, -4), (38, 6), (0, 6)])
-    cup += wings & Box(18, 80, 90)
-    cup -= turned([(0,-53), (4.1,-53), (4.1,-f.recess-16), (seat,-f.recess),
-                   (seat,0), (lip,0), (lip,10), (0,10)])
+                  (10,-33.6), (11.6,-33.6), (barrel, -33.6+barrel-11.6),
+                  (barrel, -2-(outside-barrel)),
+                  *profile, (seat,-f.recess), (4.1,-f.recess-16),
+                  (4.1,-53), (0,-53)])
     for x, y in [(1,0),(0,1)]:
         cup -= drill((-12*x,-12*y,-49), (x,y,0), 4.2, 24)
-    for sign in [-1, 1]:
-        cup -= Pos(0, sign*31, 0)*Box(12, 4, 40)
-    # Break through the seat so that the interface cannot be sealed by a flat face.
-    for angle in [45, 135, 225, 315]:
-        cup -= Rot(Z=angle)*Pos(23, 0, -2)*Box(22, 10, 24)
+
+    # Overflow bypasses the grip ring entirely and drains down into the bowl.
+    vent = drill((seat-4, 0, -1), (1,0,-1), 5.6, 26)
+    for index in range(VENT_COUNT):
+        cup -= Rot(Z=index*360/VENT_COUNT)*vent
     return cup
 
 
 def face_gauge(f):
-    # The floor detects overlong aerators. Never use this closed gauge wet.
-    lip = f.face/2 + 1.5
-    seat = f.face/2 - 2
-    return turned([(0, -f.recess-1.2), (seat+1.6, -f.recess-1.2),
-                   (seat+1.6, -5), (lip+1.6, -1.5), (lip+1.6, 8),
-                   (lip, 8), (lip, 0), (seat, 0), (seat, -f.recess),
-                   (0, -f.recess)])
+    """Print just the socket, with the same lip, stop and groove as the body."""
+    profile = socket_profile(f)
+    return turned([*profile, (profile[-1][0], -2)])
 
 
 def design(pattern="standard"):
@@ -85,8 +94,7 @@ def design(pattern="standard"):
 
 def parts(f, pattern="standard"):
     sleeve = model(design(pattern))[1]
-    collar = Pos(Z=f.neck_height-3.5)*collar_half(f)
-    return dict(catcher=catcher(f), collar_half=collar, other_half=Rot(Z=180)*collar,
+    return dict(catcher=catcher(f), grip_ring=grip_ring(),
                 rotor=Pos(Z=f.base)*sleeve,
                 keeper=Pos(Z=f.base-2)*keeper(), ring=Pos(Z=f.base-3.35)*Torus(8.25,1.25))
 
@@ -125,8 +133,8 @@ def export(f=Fit(), folder=OUT):
     save_stl('face_gauge', face_gauge(f), folder)
     assembly = []
     for (name, shape), color in zip(parts(f).items(),
-            ['#0c8b90', '#ffb047', '#ffb047', '#0c8b90', '#ffb047', '#333333']):
-        if name not in ('ring', 'other_half', 'rotor'):
+            ['#0c8b90', '#333333', '#94c7df', '#ffb047', '#333333']):
+        if name in ('catcher', 'keeper'):
             save_stl(name, keeper() if name == "keeper" else shape, folder)
         solid = shape.solids()[0]
         solid.color, solid.label = Color(color), name
@@ -144,11 +152,10 @@ def view(pattern="standard", open_browser=True, folder=OUT):
 
     styles = {
         "catcher": ("Catcher", "#12868b"),
-        "collar_half": ("Collar A", "#f1a73c"),
-        "other_half": ("Collar B", "#f1a73c"),
+        "grip_ring": ("Grip O-ring", "#303a43"),
         "rotor": ("Rotor", "#94c7df"),
         "keeper": ("Keeper", "#f1a73c"),
-        "ring": ("O-ring", "#303a43"),
+        "ring": ("Rotor O-ring", "#303a43"),
     }
     fig = go.Figure()
     for key, shape in parts(Fit(), pattern).items():

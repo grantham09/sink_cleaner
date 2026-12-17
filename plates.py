@@ -37,7 +37,7 @@ def plate(name, layout):
         xyz = list(zip(*(tuple(v.Coordinates) for v in obj.GetVertices())))
         x0,y0,z0 = map(min,xyz)
         x1,y1,z1 = map(max,xyz)
-        assert min(x0,y0)>=5 and max(x1,y1)<=175 and z0==0 and z1<=82
+        assert min(x0,y0)>=5 and max(x1,y1)<=175 and z0==0 and z1<=85
         for a,b,c,d in bounds:
             assert x0>=c+5 or x1<=a-5 or y0>=d+5 or y1<=b-5
         bounds.append((x0,y0,x1,y1))
@@ -46,5 +46,5 @@ def plate(name, layout):
 
 
 if __name__ == '__main__':
-    plate('dry_fit', [('face_gauge',50,80), ('collar_half',123,35), ('collar_half',123,85)])
+    plate('dry_fit', [('face_gauge',90,90)])
     plate('rinser', [('catcher',55,90), ('rotor_standard',123,70), ('keeper',123,119)])
