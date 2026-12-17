@@ -1,4 +1,4 @@
-"""Run after python sprayer.py from this directory."""
+"""Run after uv run sprayer.py from this directory."""
 import struct
 import unittest
 from collections import Counter

@@ -6,16 +6,15 @@ The **pull_down** folder is the current design. It adds 73 mm (2.87 inches) belo
 
 ## Interactive 3D view
 
-From the project root, use Python 3.12 and run
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run this from the project root. The first run sets up Python 3.12 and installs the dependencies from `uv.lock` into `.venv`.
 
 ```sh
-python -m pip install -r requirements.txt
-python pulldown.py --view
+uv run pulldown.py --view
 ```
 
 Drag to rotate, scroll to zoom and click a part in the legend to hide or show it. Double-click a name to isolate that part. The preview uses the current build123d geometry and leaves the print files alone.
 
-Choose a different sleeve with `python pulldown.py --view --pattern steep` or `--pattern reach`. On a machine without a desktop, run `python pulldown.py --view --no-open` and open `pull_down/view-standard.html` on a computer with a WebGL-capable browser. The HTML works offline.
+Choose a different sleeve with `uv run pulldown.py --view --pattern steep` or `--pattern reach`. On a machine without a desktop, run `uv run pulldown.py --view --no-open` and open `pull_down/view-standard.html` on a computer with a WebGL-capable browser. The HTML works offline.
 
 ## Print in two stages
 
@@ -61,13 +60,12 @@ These are stationary-stream estimates using gravity. The vented cup has only abo
 
 ## Build123d source
 
-Use Python 3.12 in the project root. Run
+To install the locked environment without launching the viewer, run `uv sync --locked`. To regenerate the compact print files and run the tests, use
 
 ```sh
-python -m pip install -r requirements.txt
-python pulldown.py
-python plates.py
-python -m unittest -v test_pulldown
+uv run pulldown.py
+uv run plates.py
+uv run python -m unittest -v
 ```
 
 Edit Fit in pulldown.py for the face, neck, recess and bowl dimensions. The 83 mm collar center is an estimate for the assembly view. The straps determine the real spacing. The generator prints idealized trajectories for the three rotors. The 3MF exporter reads the resulting STL files. The PDF and illustration show the supplied settings. The shared sprayer.py also contains the initial standalone concept. Use pulldown.py for this compact build.

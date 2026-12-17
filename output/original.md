@@ -27,18 +27,17 @@ Keep the spindle vertical and near the center of the bowl. Measure the outlet he
 
 ## Regenerate
 
-Use Python 3.12 with the included requirements. From this folder run
+From the repository root, use [uv](https://docs.astral.sh/uv/getting-started/installation/) to regenerate the original standalone design in `output/`.
 
 ```sh
-python -m pip install -r requirements.txt
-python sprayer.py
-python -m unittest -v
+uv run sprayer.py
+uv run python -m unittest -v test_sprayer
 ```
 
 Edit the defaults in `Design` to update the STLs and STEP. For a separate variation run
 
 ```sh
-python -c "from pathlib import Path; from sprayer import Design, export; export(Design(gap=0.23, shallow=20, steep=30), Path('trial'))"
+uv run python -c "from pathlib import Path; from sprayer import Design, export; export(Design(gap=0.23, shallow=20, steep=30), Path('trial'))"
 ```
 
 Tests target the default output folder. They check the assembly, continuous feed, jet paths, STEP import and STL edges. The illustration and print guide show the original design and do not regenerate with the model.
