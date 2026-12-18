@@ -1,16 +1,17 @@
 """Run after pulldown.py. Dimensions in mm."""
+import struct
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
-from math import hypot
+from math import hypot, radians, sin
 from itertools import combinations
 
 from build123d import Box, Pos, Rot, import_step
 from clamp import (CAM_GAP, FINGERS, FINGER_ARC, OPEN_RADIUS, PITCH, TRAVEL,
                    face_gauge, finger_travel, liner, tighten)
 from pulldown import Fit, design, hit, parts, PATTERNS, OUT, view, view_ocp, main, DRAIN_COUNT
-from sprayer import drill, turned
+from sprayer import drill, rotor as make_rotor, turned
 import test_sprayer
 
 
@@ -104,9 +105,9 @@ class TestMount(unittest.TestCase):
 
     def test_rotors(self):
         for pattern in PATTERNS:
-            p = parts(Fit(),pattern)
+            p = self.parts
             shaft = Pos(Z=66)*p['catcher']
-            rotor = Pos(Z=66)*p['rotor']
+            rotor = make_rotor(design(pattern))
             for angle, lift in [(0,0),(31,-0.4),(79,0.4)]:
                 moving = Pos(Z=lift)*Rot(Z=angle)*rotor
                 for fixed in [shaft,Pos(Z=66)*p['retainer']]:
@@ -159,6 +160,17 @@ class TestMount(unittest.TestCase):
             self.assertIn('"name":"Snap clip"', html)
             self.assertNotIn("O-ring", html)
             self.assertNotIn('<script src=', html)
+
+    def test_overhangs(self):
+        # Check the actual bed-oriented mesh. A 50 degree limit from vertical
+        # allows for faceting of the nominal 44 degree cone at the arch seams.
+        # This catches flat ledges, round port roofs and flipped print parts.
+        for name in ["catcher", "face_gauge", "collar", "liner", "retainer",
+                     "fit_gauge", *("rotor_"+pattern for pattern in PATTERNS)]:
+            with self.subTest(name=name):
+                facets = struct.iter_unpack("<12fH", (OUT/(name+".stl")).read_bytes()[84:])
+                worst = max(-f[2] for f in facets if max(f[5], f[8], f[11]) > 0.001)
+                self.assertLessEqual(worst, sin(radians(50)))
 
     def test_meshes(self):
         names = ['catcher','collar','liner','retainer','fit_gauge','face_gauge']

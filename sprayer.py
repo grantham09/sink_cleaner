@@ -4,8 +4,8 @@ from math import cos, sin, radians, sqrt
 from pathlib import Path
 
 from build123d import (
-    Axis, Color, Compound, Plane, Polygon, Pos, Solid, Torus,
-    export_step, export_stl, revolve,
+    Axis, Color, Compound, Edge, Face, Plane, Polygon, Pos, Solid, Torus, Wire,
+    export_step, export_stl, extrude, revolve,
 )
 
 
@@ -18,6 +18,11 @@ class Design:
     skew: float = 48  # from outward radius at the inner mouth
     hose_id: float = 12
     rotor_r: float = 20
+
+    @property
+    def jet_z(self):
+        """Jet level above the bottom of the rotor, shared with its shaft."""
+        return 14 if self.rotor_r == 15.5 else 17
 
     def __post_init__(self):
         if not (0.08 <= self.gap <= 0.4 and 1.6 <= self.jet_d <= 2.8 and self.rotor_r in (15.5, 20)
@@ -33,6 +38,27 @@ def turned(points):
 
 def drill(start, direction, diameter, length):
     return Solid.make_cylinder(diameter / 2, length, Plane(origin=start, z_dir=direction))
+
+
+def printable_bore(start, direction, diameter, length):
+    """Keep a full round flow path with a self-supporting roof above it.
+
+    The plane's local Y is the projection of print-up onto the section,
+    including for pitched jets. Both flanks are tangent to the circle.
+    """
+    radius = diameter / 2
+    slope = 1.12
+    rise = radius / sqrt(1 + slope**2)
+    left, right = (-slope*rise, rise), (slope*rise, rise)
+    peak = (0, rise*(1 + slope**2))
+    section = Face(Wire([
+        Edge.make_three_point_arc(left, (0, -radius), right),
+        Edge.make_line(right, peak),
+        Edge.make_line(peak, left),
+    ]))
+    x, y, _ = direction
+    plane = Plane(origin=start, x_dir=(-y, x, 0), z_dir=direction)
+    return extrude(plane*section, amount=length, dir=direction)
 
 
 def spindle(d):
@@ -59,7 +85,7 @@ def jets(d):
     run = sqrt(d.rotor_r**2 - (r*sin(a))**2) - r*cos(a)
     for i, pitch in enumerate([d.shallow, d.steep]*2):
         theta, p = radians(i*90), radians(pitch)
-        origin = (r*cos(theta), r*sin(theta), 17)
+        origin = (r*cos(theta), r*sin(theta), d.jet_z)
         v = (cos(theta+a)*cos(p), sin(theta+a)*cos(p), -sin(p))
         yield origin, v, run/cos(p)
 
@@ -70,13 +96,15 @@ def rotor(d):
         (r+0.4, 0), (16, 0), (20, 4), (20, 27), (15, 32),
         (r+0.4, 32), (r, 31.6), (r, 0.4)
     ] if d.rotor_r == 20 else [
-        (r+0.4, 0), (12.6, 0), (12.6, 2.5), (12, 3.1), (12, 4), (12.6, 4.6),
-        (12.6, 8), (15.5, 10.9), (15.5, 20),
-        (12.6, 22.9), (12.6, 32), (r+0.4, 32), (r, 31.6), (r, 0.4)
+        (r+0.4, 0), (12.6, 0), (12.6, 2.5), (12, 3.1), (12, 3.8), (12.6, 4.5),
+        # Short upper bearing makes room for the catcher's printable taper.
+        (12.6, 5), (15.5, 8.45), (15.5, 17),
+        (12.6, 19.9), (12.6, 21.5), (r+0.15, 21.5), (r, 21.35), (r, 0.4)
     ])
+    cut = printable_bore if d.rotor_r == 15.5 else drill
     for origin, v, length in jets(d):
         start = tuple(o-4*u for o, u in zip(origin, v))
-        part -= drill(start, v, d.jet_d, length+8)
+        part -= cut(start, v, d.jet_d, length+8)
     return part
 
 

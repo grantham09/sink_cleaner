@@ -11,13 +11,13 @@ from math import cos, sin, radians, sqrt, tan, hypot
 from pathlib import Path
 from build123d import (
     Axis, Box, Color, Compound, Plane, Polygon, Pos, Rot, export_step,
-    export_stl, revolve,
+    export_stl, extrude, revolve,
 )
 from clamp import (
     CAM_GAP, DRAIN_RADIUS, collar, face_gauge, finger_travel, keyed_body,
     liner, retainer, socket_profile, tighten,
 )
-from sprayer import Design, turned, drill, rotor, coupon
+from sprayer import Design, turned, printable_bore, rotor, coupon
 
 OUT = Path("pull_down")
 PATTERNS = {"reach": (4, 10), "standard": (8, 16), "steep": (14, 22)}
@@ -50,23 +50,39 @@ def catcher(f):
     openings around it lets backed-up water drain straight into the bowl.
     """
     inner, outer = 16.75, DRAIN_RADIUS
-    barrel = outer+3.15
-    # A recessed, downward-facing outlet behind the skirt. All openings are
-    # outside the rotor's sweep, with solid radial webs between them.
-    cup = turned([(0,-73), (8.9,-73), (9.4,-72.5), (9.4,-68.8),
-                  (7,-68.8), (7,-66), (10,-63),
-                  (10,-54.5), (7.5,-52), (7.5,-46), (10,-43.5),
-                  (10,-33.6), (11.6,-33.6), (inner,-28.45), (inner,-23),
-                  (outer,-23), (outer,-25), (barrel-0.6,-25), (barrel,-24.4),
-                  *socket_profile(), (outer,-f.recess), (14.25,-f.recess),
-                  (4.1,-f.recess-16), (4.1,-53), (0,-53)])
+    # Grow the catcher from the shaft at 44 degrees from vertical. There
+    # is no unsupported annular lip above the rotor. Keep the original
+    # clamp datum, tip height and clip groove.
+    feed = f.base + design().jet_z
+    # Place the revolved seam between arches to avoid splitting an apex.
+    cup = Rot(Z=180/DRAIN_COUNT)*turned([
+        (0,-73), (8.9,-73), (9.4,-72.5), (9.4,-68.8),
+        (7,-68.8), (7,-66), (10,-62.5),
+        (10,feed-5.5), (7.5,feed-3), (7.5,feed+3), (10,feed+5.9),
+        (10,-44.25), *socket_profile(), (outer,-f.recess),
+        (14.25,-f.recess), (4.1,-f.recess-16), (4.1,feed-4), (0,feed-4),
+    ])
     for x, y in [(1,0),(0,1)]:
-        cup -= drill((-12*x,-12*y,-49), (x,y,0), 4.2, 24)
-    opening = revolve(Plane.XZ * Polygon(
-        (inner,-26), (outer,-26), (outer,-10), (inner,-10), align=None),
+        cup -= printable_bore((-12*x,-12*y,feed), (x,y,0), 4.2, 24)
+
+    # Straight drains outside the rotor. Without arches the outer ends
+    # would begin in mid-air as the cone widens beyond the drain radius.
+    slot = revolve(Plane.XZ * Polygon(
+        (inner,-40), (outer,-40), (outer,-10), (inner,-10), align=None),
         axis=Axis.Z, revolution_arc=DRAIN_ANGLE)
+    # Cover the full chord of each slot. The roof grows inwards from both
+    # edges of the adjacent ribs, ending well below the solid upper wall.
+    half = outer*sin(radians(DRAIN_ANGLE/2)) + 0.3
+    peak = -23.6
+    spring = peak - 1.55*half
+    roof = Plane.YZ * Polygon((-half,-40), (half,-40), (half,spring),
+                              (0,peak), (-half,spring), align=None)
+    # Rise outwards as well as sideways to limit the layer offset at the
+    # intersection of the roof and cone.
+    arch = Pos(X=18.5)*extrude(roof, amount=18, dir=(1,0,0.21))
     for i in range(DRAIN_COUNT):
-        cup -= Rot(Z=i*360/DRAIN_COUNT-DRAIN_ANGLE/2)*opening
+        cup -= Rot(Z=i*360/DRAIN_COUNT-DRAIN_ANGLE/2)*slot
+        cup -= Rot(Z=i*360/DRAIN_COUNT)*arch
     return keyed_body(cup)
 
 
@@ -88,7 +104,7 @@ def hit(f, d, speed, radius, pitch):
     run = sqrt(radius**2 - (r*sin(a))**2) - r*cos(a)
     inside = sqrt(d.rotor_r**2 - (r*sin(a))**2) - r*cos(a)
     drop = run*tan(p) + 4905*((run-inside)/(1000*speed*cos(p)))**2
-    return drop - (f.height - f.pull + f.base + 17)
+    return drop - (f.height - f.pull + f.base + d.jet_z)
 
 
 def report(f):

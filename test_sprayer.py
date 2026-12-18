@@ -32,9 +32,10 @@ class TestRinser(unittest.TestCase):
         shaft, rotor = self.parts[:2]
         self.assert_clear(shaft, drill((0, 0, 14), (0, 0, 1), 8, 48))
         for x, y in [(1, 0), (0, 1)]:
-            self.assert_clear(shaft, drill((-9*x, -9*y, 17), (x, y, 0), 4, 18))
+            self.assert_clear(shaft, drill((-9*x, -9*y, self.d.jet_z), (x, y, 0), 4, 18))
         # A complete ring of empty space joins the four ports at every angle.
-        channel = turned([(7.6, 15), (10, 15), (10, 19), (7.6, 19)])
+        z = self.d.jet_z
+        channel = turned([(7.6, z-2), (10, z-2), (10, z+2), (7.6, z+2)])
         self.assert_clear(shaft, channel)
         self.assert_clear(rotor, channel)
 

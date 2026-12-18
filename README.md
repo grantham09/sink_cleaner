@@ -41,6 +41,31 @@ Only PETG and flexible TPU filament are needed. There are no O-rings, metal fast
 
 Use the 3MFs as geometry and select your printer and material profiles. All fit a 180 × 180 mm bed. Individual STLs are in `pull_down/`. Start with a 0.4 mm nozzle, 0.16 mm layers and four walls. The outer collar is about 73 mm across. The assembled rinser extends 73 mm below the outlet.
 
+## Printing without supports
+
+**Use the supplied orientations.** Start with supports off and a 5 mm outside brim on the upright catcher. The brim anchors the small foot to the bed. Trim it flush before assembly. Use the same revision of the threaded socket, collar, catcher and rotor together. The revised rotor is shorter and its jets sit 3 mm lower on the shaft.
+
+| Part | Face on the bed |
+| --- | --- |
+| Test socket | Wide flange |
+| Screw collar | Small opening, threaded end up |
+| TPU grip | Flat base, fingers up |
+| Catcher | Shaft tip, large cup opening up |
+| Rotor | End nearest the identification groove |
+| Clip | Flat side |
+
+The underside grows from the shaft at about 44° from vertical. Eight pointed arches carry the surface over the drains. The thread flanks climb more steeply, and each feed port and jet has a pointed roof over its round flow path. The peaks are intentional. Leave them intact when cleaning the passages.
+
+![Print paths on the old and revised rinser plates](pull_down/print-comparison.png)
+
+**Slicer check.** With automatic support generation enabled, PrusaSlicer 2.9.2 generated no support paths for any of the three new plates. The previous main plate used an estimated 80.62 cm³ of filament including supports. The revised main plate used 44.03 cm³ including the brim. Both used the same settings. These are slicer estimates. A physical print test is still needed.
+
+- 0.4 mm nozzle, 1.75 mm filament, 0.45 mm extrusion width including external perimeters
+- 0.20 mm first layer, 0.16 mm following layers, 4 perimeters, 15% infill, 5 mm outer brim
+- Automatic overhang threshold (0 in PrusaSlicer), support generation on for the comparison, “Don’t support bridges” enabled
+
+Check the layer preview for continuous paths up the taper and over the arches. Fixed angle thresholds can add unnecessary support around the taper. Keep support out of the threads, running surfaces, drains and water passages. If the arches droop, try a lower layer height and slower outer walls. If needed, paint support only under the affected exterior edges where it can be removed.
+
 ## Check the clamp before printing plate 3
 
 1. **Check the head.** Measure the outside diameter of the lower rim. The lowest 14 mm should be round and clear of controls. The design assumes a straight wall or a gentle flare, up to 0.1 mm radius change per mm of height. The estimate for your head uses the 43 mm face and 26.5 mm neck about 88 mm apart. The neck is never clamped. Check that the aerator fits inside the 36.8 mm center opening and clears the 15 mm deep recess in the finished catcher.
@@ -51,7 +76,7 @@ Use the 3MFs as geometry and select your printer and material profiles. All fit 
 
 ## Assemble the rinser
 
-- Print plate 3 with the catcher upright on a wide brim and the clip flat. Use 10–15% infill for the rotor. Check the slicer preview for removable external support under the skirt, webs and flange. Keep the threads, bearing surfaces, bore, four 4.2 mm feed ports and 2.8 mm jets free of supports.
+- Print plate 3. Remove the brim and check the rotor bore and threads for strings. Check the four 4.2 mm feed ports and four 2.8 mm jets for any sagging strands across the openings.
 - Clean all passages. Check each underside slot with a flexible probe. Pour water into the outer channel over the sink and confirm all eight drain. The optional `fit_gauge.stl` checks the rotor bore on the shaft.
 - Transfer the TPU insert and collar from the short socket to the catcher. Slide the rotor over the shaft, identification groove toward the tip. Press the flat C-shaped clip in **sideways** into the narrow groove between the rotor and the bottom lip. It should snap fully around the shaft. Check that it resists a light pull and the rotor spins freely when wet. Replace a loose, stressed or cracked clip.
 - Attach as in the socket test. Hold the fixed teal body below the collar. Keep hands clear of the spinning sleeve and underside drains. Always stop water before fitting, loosening or swapping parts. Remove the rinser before letting the head retract. Never leave it hanging unattended.
@@ -72,9 +97,9 @@ A central bore feeds four radial ports and an uninterrupted circular gallery. Al
 
 ### How far could the water travel?
 
-Your 29.5 × 15 × 8.5 inch bowl has a near wall about 191 mm from center and end walls about 375 mm away. At a hypothetical 2 m/s exit speed the standard 8° pair would land about 13 mm below the near rim and 163 mm below the end rim. The 16° pair would land 42 mm below the near rim and reach the floor before the end wall. At 1.5 m/s even the flatter pair falls short of the end wall. At high speeds the reach rotor can clear the rim.
+Your 29.5 × 15 × 8.5 inch bowl has a near wall about 191 mm from center and end walls about 375 mm away. At a hypothetical 2 m/s exit speed the standard 8° pair would land about 16 mm below the near rim and 166 mm below the end rim. The 16° pair would land 45 mm below the near rim and reach the floor before the end wall. At 1.5 m/s even the flatter pair falls short of the end wall. At high speeds the reach rotor can clear the rim.
 
-These are stationary-stream estimates using gravity. The center funnel lip sits about 34 mm above the feed ports. A 34 mm water column would yield only about 0.82 m/s before losses. Greater speed depends on capturing momentum from the faucet stream. Rotation, aeration, flow losses and tilt change the result. A full sweep from the center is uncertain. Move the head along the bowl to rinse each end if necessary, watching for splash.
+These are stationary-stream estimates using gravity. The center funnel lip sits about 37 mm above the feed ports. A 37 mm water column would yield only about 0.85 m/s before losses. Greater speed depends on capturing momentum from the faucet stream. Rotation, aeration, flow losses and tilt change the result. A full sweep from the center is uncertain. Move the head along the bowl to rinse each end if necessary, watching for splash.
 
 ## Build123d source
 

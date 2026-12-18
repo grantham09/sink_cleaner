@@ -22,10 +22,13 @@ def thread(cutter=False):
     A 0.35 mm radial allowance separates the crests from the opposing roots.
     """
     if cutter:
-        z, height, root, crest, half = -20.7, 22.1, 31.48, 33.25, 0.50
+        z, height, root, crest, half = -20.7, 22.1, 31.79, 33.25, 0.50
     else:
-        z, height, root, crest, half = -15.9, 11.7, 31.27, 32.90, 0.40
-    foot = half + crest - root
+        z, height, root, crest, half = -15.9, 11.35, 31.27, 32.90, 0.40
+    # Both thread flanks climb 1.16 mm per mm of radial projection.
+    # Keep the sweep clear of the next turn, even at the cutter's root.
+    foot = half + 1.16*(crest - root)
+    assert 2*foot < PITCH
     section = Plane.XZ * Polygon(
         (root, z-foot), (crest, z-half), (crest, z+half), (root, z+foot), align=None)
     path = Helix(PITCH, height, root, center=(0, 0, z))
