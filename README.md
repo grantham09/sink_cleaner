@@ -1,55 +1,66 @@
-# Compact pull-down sink rinser
+# Screw-clamp sink rinser
 
-With the water off, hold the pull-down head in one hand and push the assembled rinser onto the **43 mm outlet** with the other. A soft O-ring grips the taper. To remove it, hold the head steady, twist the wide lip slightly and pull straight down. Both rings stay in the rinser. Nothing stays on the faucet.
+Five printed parts fit around a pull-down faucet. Hold the teal body still and turn the orange collar clockwise, looking down from the faucet toward the sink. As the collar screws down, its inner slope squeezes twelve flexible TPU fingers around the bottom of the head. Turn it back to release. Leave the parts together between uses.
 
-The **pull_down** folder contains the current push-on design. It covers only the lowest 11.5 mm of the head, spans 59.4 mm and extends 73 mm below the outlet. The two buttons and docking joint should stay clear. This is a friction fit. Support the body while using it. Real grip, rotation and spray reach still need bench testing.
+![A 43 mm faucet with the rinser attached on the left and the five printed parts separated on the right](pull_down/assembly.png)
 
-![Assembled and separated views](pull_down/assembly.png)
+**Prototype for a round 40–46 mm outlet.** The same print adjusts across that target range. Your 43 mm head is near the middle. Grip comes from friction and the flare at the bottom of the faucet. A smooth, straight or wet head can slip. The clamp force, durability, spin and spray coverage still need physical testing. Support the head and rinser by hand.
 
-## Interactive 3D view
+![Section at first contact on the 43 mm example showing collar travel, finger movement, printed threads and lower drains](pull_down/cutaway.png)
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run this from the project root. The first run sets up Python 3.12 and installs the dependencies from `uv.lock` into `.venv`.
+**Keep the eight bottom drains open.** The upper wall has no side holes. Excess water drains around the funnel outside the rotor. The clamp is for holding the device. It has no pressure rating. Do not seal the cup, obstruct the drains or connect the printed parts to a pressurized supply. For scale, even 5 psi on a sealed 43 mm face would produce about 11 lbf of separating force. The section shows the nominal printed profiles and an estimated finger shape. The water paths are illustrative.
 
-```sh
-uv run pulldown.py --view
-```
+## View the design
 
-Drag to rotate, scroll to zoom and click a part in the legend to hide or show it. Double-click a name to isolate that part. The preview uses the current build123d geometry and leaves the print files alone.
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run from the project root. The first run installs the locked Python 3.12 environment.
 
-Choose a different sleeve with `uv run pulldown.py --view --pattern steep` or `--pattern reach`. On a machine without a desktop, run `uv run pulldown.py --view --no-open` and open `pull_down/view-standard.html` on a computer with a WebGL-capable browser. The HTML works offline.
+| Command | What opens |
+| --- | --- |
+| `uv run pulldown.py --view` | OCP CAD Viewer with five independently selectable parts |
+| `uv run pulldown.py --view assembly` | Interactive browser view with the faucet and an exploded assembly |
+| `uv run pulldown.py --view assembly --no-open` | Saves `pull_down/view-standard.html` for offline use |
+| `uv run pulldown.py --view ocp --no-open` | Uses a running OCP viewer or prints a local viewer URL without opening a browser |
 
-## What to print and buy
+**OCP** shows the unloaded parts in assembly position, like [mount.step](pull_down/mount.step). Hide the screw collar in the model tree to see the fingers. Use the Clip tab to inspect the water passages. An open OCP CAD Viewer in VS Code can receive the model. Otherwise the included standalone viewer runs locally, normally at `http://127.0.0.1:3939`. Keep that terminal running and press Ctrl+C to stop the local server.
 
-- Start with **[dry_fit.3mf](pull_down/dry_fit.3mf)** or **[face_gauge.stl](pull_down/face_gauge.stl)**. This open test socket reproduces the exact lip, groove and ledge in a 13.5 mm high print. It checks grip and release only.
-- Buy a soft **38 mm ID × 4 mm cross-section** silicone O-ring for the push-on grip. About 40–50 Shore A is a starting point. ID means inside diameter. Use a **14 mm ID × 2.5 mm cross-section** O-ring for the rotor. These are the only two purchased parts.
-- Once the socket fits, print **[rinser.3mf](pull_down/rinser.3mf)**. It contains the vented catcher, standard rotor and keeper. The O-rings in the STEP file and viewer are reference geometry. The illustration shows an estimated faucet profile. No collar, screws, straps or additional hose are needed.
+**Assembly** starts fitted to the 43 mm example. Try **Open**, **40 mm**, **43 mm**, **46 mm**, **Exploded** and **Below**. Drag to rotate, scroll to zoom and click the legend to hide a part. The bronze head, black button envelope and TPU flex are estimates. Open the saved HTML in a WebGL browser offline. The original `--view --no-open` command still saves HTML.
 
-## Check the socket first
+Add `--pattern steep` or `--pattern reach` to either viewer command to change the rotor.
 
-1. With the tap off, check the empty test socket for rough edges and clean off grit. The plastic should clear the head without scraping. Only the flat outer metal rim should bear on the ledge. Check for 12 mm of smooth body below the lowest button.
-2. Pinch the large O-ring into an oval and tuck it into the internal groove from above. Run a finger around the ring to seat it evenly. The lip retains the ring while the groove gives it room to expand over the flared end.
-3. Over an empty sink, press the socket onto the outlet. Try removing it by the wide lip with a slight twist. Repeat with the rim damp and the tap still off. Check that the ring stays in the groove, the socket resists a light straight pull and you can remove it without tools. Stop if it slips, binds or marks the finish. Avoid lubricant and never pry against the faucet.
-4. A loose fit may indicate an undersized or unusually steep taper. If the rigid opening binds, measure the widest point with calipers. Change `Fit.face` to the actual diameter in mm (supported range 42–44) and repeat the socket test. Do not force a mismatched part. The rigid model checks clearance, not friction or elasticity.
+## Print list
 
-## Print and assemble once
+[Print and assembly guide](pull_down/print-guide.pdf) · [Parts checklist](pull_down/parts-list.pdf) · [CSV](pull_down/parts-list.csv)
 
-Open either 3MF as geometry and use your own printer profile. Both plates fit a 180 × 180 mm bed. Start with PETG at 100% scale, a 0.4 mm nozzle, 0.16 mm layers, 4 walls and 10–15% infill. Keep the catcher upright with the small O-ring end on the bed. Add a wide brim. Inspect the sliced grip groove, 4.2 mm feed ports and 2.8 mm jets. Keep supports out of the grooves, water passages and bearing surfaces.
+Only PETG and flexible TPU filament are needed. There are no O-rings, metal fasteners, tubes or bought fittings. Print each plate once. The short test socket stays off the finished rinser.
 
-1. Clear strings and debris. Smooth the seam and any sharp edges around the socket and bearing. Rinse the parts clean. The optional **fit_gauge.stl** checks the Ø20.36 rotor bore against the Ø20 shaft. Leave both test pieces out of the final assembly.
-2. Transfer the large ring from the test socket to the groove inside the wide end of the catcher. Check that the central aerator and spray holes fit inside the Ø39 × 15 mm pocket without touching. The six downward overflow holes must remain open.
-3. Slide the rotor over the small shaft, thin identification groove toward the tip. Add the flat keeper, then stretch the small O-ring into the groove below the keeper. Check for free rotation when wet and about 0.5 mm of end play.
+| Plate | Material | Parts |
+| --- | --- | --- |
+| 1 · [Dry fit](pull_down/dry_fit.3mf) | PETG | Threaded test socket and the actual screw collar |
+| 2 · [Flexible grip](pull_down/liner_tpu.3mf) | TPU, try 95A | One slotted insert, also called a collet |
+| 3 · [Rinser](pull_down/rinser.3mf) | PETG | Catcher with integral shaft, standard rotor and snap clip |
 
-## Daily use
+Use the 3MFs as geometry and select your printer and material profiles. All fit a 180 × 180 mm bed. Individual STLs are in `pull_down/`. Start with a 0.4 mm nozzle, 0.16 mm layers and four walls. The outer collar is about 73 mm across. The assembled rinser extends 73 mm below the outlet.
 
-**Attach** with the water off by pushing the wide end over the rim. Check that the assembled weight does not make it slip. Keep a hand on the wide body, clear of the vents and spinning rotor. This prototype has no positive latch. Do not leave it hanging unattended.
+## Check the clamp before printing plate 3
 
-**Detach** with the water off. Support the spray head, gently twist and pull the wide lip down. Do not pull on the rotor or twist the faucet hose. Remove before letting the head retract. Check that both rings are seated, rinse and dry.
+1. **Check the head.** Measure the outside diameter of the lower rim. The lowest 14 mm should be round and clear of controls. The design assumes a straight wall or a gentle flare, up to 0.1 mm radius change per mm of height. The estimate for your head uses the 43 mm face and 26.5 mm neck about 88 mm apart. The neck is never clamped. Check that the aerator fits inside the 36.8 mm center opening and clears the 15 mm deep recess in the finished catcher.
+2. **Print plates 1 and 2 separately.** Keep the collar's smaller opening on the bed. Print the TPU grip flat with fingers pointing up. Use dry TPU and a flexible filament profile. The fingers need to bend and spring back. A rigid print here can jam or damage the finish. Clean strings and rough edges from all slots and threads.
+3. **Assemble the short socket with the water off.** Check that the collar threads on smoothly by hand, then remove it. Align the three tabs on the TPU base with the pockets in the socket, fingers up. Start the collar with its large threaded end down. Leave about a 5 mm gap between the bottom of the collar and the flange on the socket. This is the open reference position.
+4. **Try the fit over an empty sink.** Center the socket over the outlet and seat the metal rim on the TPU ledge. Hold the socket and turn only the collar clockwise from above until gently snug. On the estimated 43 mm taper, first contact should occur around two-thirds of a turn from the open reference. The 4.8 mm pitch gives just over one turn of total travel. Stop at contact if it binds. Never force the collar against the flange or tighten with tools.
+5. **Test and release.** Support both pieces. Check button clearance and try a light downward tug, first dry and then with the rim damp. Stop if it slips, touches the buttons, marks the finish or reaches the stop without gripping. Loosen counterclockwise until the fingers release, then pull straight down. Keep water off throughout the socket test.
+
+## Assemble the rinser
+
+- Print plate 3 with the catcher upright on a wide brim and the clip flat. Use 10–15% infill for the rotor. Check the slicer preview for removable external support under the skirt, webs and flange. Keep the threads, bearing surfaces, bore, four 4.2 mm feed ports and 2.8 mm jets free of supports.
+- Clean all passages. Check each underside slot with a flexible probe. Pour water into the outer channel over the sink and confirm all eight drain. The optional `fit_gauge.stl` checks the rotor bore on the shaft.
+- Transfer the TPU insert and collar from the short socket to the catcher. Slide the rotor over the shaft, identification groove toward the tip. Press the flat C-shaped clip in **sideways** into the narrow groove between the rotor and the bottom lip. It should snap fully around the shaft. Check that it resists a light pull and the rotor spins freely when wet. Replace a loose, stressed or cracked clip.
+- Attach as in the socket test. Hold the fixed teal body below the collar. Keep hands clear of the spinning sleeve and underside drains. Always stop water before fitting, loosening or swapping parts. Remove the rinser before letting the head retract. Never leave it hanging unattended.
 
 ## Adjust the spray
 
 **Lower the head before turning on water.** Your docked outlet sits 11.5 inches above the rim. Start with the metal face about 4 inches above it, a pull of roughly 7.5 inches. This puts the jets about 2 inches above the rim and the lowest point about 1.1 inches above it. Maintain the required local air gap above the flood rim and never submerge the device. Keep the head vertical. Use a splash shield and a gentle cold center stream for testing. Avoid the outer shower setting.
 
-Raise the head slightly to hit higher or lower it within the air-gap limit to hit lower. Turn the water off to change angles. Remove the small O-ring and keeper, swap the rotor, then reinstall both.
+Raise the head slightly to hit higher or lower it within the air-gap limit to hit lower. Turn the water off to change angles. Slide the snap clip out sideways, swap the rotor and refit the clip. Check it is secure.
 
 | Sleeve | Angles below horizontal | Use |
 | --- | --- | --- |
@@ -57,13 +68,13 @@ Raise the head slightly to hit higher or lower it within the air-gap limit to hi
 | rotor_steep | 14° and 22° | Reduce overspray on the close walls |
 | rotor_reach | 4° and 10° | Try only if the close walls have plenty of splash margin |
 
-A central bore feeds four radial ports and an uninterrupted circular gallery. All four jets point partly sideways to drive the rotor. Watch for four streams and mark a dot on the rotor to check rotation. If it sticks, check the seam, holes and keeper for drag. A little leakage is expected. Stop if the cup overflows heavily, the attachment slips or spray leaves the sink. Never seal the overflow holes or pressurize the printed parts. Remove, clean and dry after use. Experimental cold rinse use only. Use a strainer for larger scraps.
+A central bore feeds four radial ports and an uninterrupted circular gallery. All four jets point partly sideways to drive the rotor. Watch for four streams and mark a dot on the rotor to check rotation. If it sticks, check the seam, holes and snap clip for drag. A little leakage is expected. Stop if the cup overflows heavily, the attachment slips or spray leaves the sink. Never seal the bottom drains or pressurize the printed parts. Remove, clean and dry after use. Experimental cold rinse use only. Use a strainer for larger scraps.
 
 ### How far could the water travel?
 
 Your 29.5 × 15 × 8.5 inch bowl has a near wall about 191 mm from center and end walls about 375 mm away. At a hypothetical 2 m/s exit speed the standard 8° pair would land about 13 mm below the near rim and 163 mm below the end rim. The 16° pair would land 42 mm below the near rim and reach the floor before the end wall. At 1.5 m/s even the flatter pair falls short of the end wall. At high speeds the reach rotor can clear the rim.
 
-These are stationary-stream estimates using gravity. The vented cup has only about 50 mm of gravity head, equivalent to about 1 m/s before losses. Greater speed depends on capturing momentum from the faucet stream. Rotation, aeration, flow losses and tilt change the result. A full sweep from the center is uncertain. Move the head along the bowl to rinse each end if necessary, watching for splash.
+These are stationary-stream estimates using gravity. The center funnel lip sits about 34 mm above the feed ports. A 34 mm water column would yield only about 0.82 m/s before losses. Greater speed depends on capturing momentum from the faucet stream. Rotation, aeration, flow losses and tilt change the result. A full sweep from the center is uncertain. Move the head along the bowl to rinse each end if necessary, watching for splash.
 
 ## Build123d source
 
@@ -72,7 +83,9 @@ To install the locked environment without launching the viewer, run `uv sync --l
 ```sh
 uv run pulldown.py
 uv run plates.py
-uv run python -m unittest -v
+uv run python -m unittest -v test_pulldown
 ```
 
-Edit `Fit` in `pulldown.py` for the outlet diameter, recess and bowl dimensions. The generator prints idealized trajectories for the three rotors. The 3MF exporter reads the resulting STL files. The PDF and illustration show the supplied settings. The shared sprayer.py also contains the initial standalone concept. Use pulldown.py for this compact build.
+The screw, TPU fingers and snap clip are in `clamp.py`. `Fit` in `pulldown.py` holds the faucet and sink estimates. Selecting a different example diameter in the viewer changes the illustration only. The supplied parts adjust mechanically across the intended range. Changing the clamp geometry requires matching changes to the grip, threaded socket and cap.
+
+The generator prints idealized trajectories for all three rotors. `plates.py` reads the STLs and verifies the 3MF meshes and positions after export. The checks cover nominal CAD clearances and passage geometry. They cannot predict the grip of printed TPU or the available water power. The PDF and illustrations show the supplied settings. The shared `sprayer.py` also contains an earlier standalone concept. Use `pulldown.py` for this clamp.

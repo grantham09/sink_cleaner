@@ -1,0 +1,10 @@
+Group,Part,Quantity,Material,Specification,Source,Use
+Print,Screw collar,1,PETG,collar.stl,dry_fit.3mf,Print small opening down. Reuse on the final catcher.
+Print,Slotted grip,1,TPU (try 95A),liner.stl,liner_tpu.3mf,Print base down. Reuse on the final catcher.
+Print,Catcher and shaft,1,PETG,catcher.stl,rinser.3mf,Threaded body with eight bottom drains.
+Print,Standard rotor,1,PETG,rotor_standard.stl,rinser.3mf,Four jets at 8 and 16 degrees.
+Print,Snap clip,1,PETG,retainer.stl,rinser.3mf,Press sideways into the groove under the rotor.
+Test only,Test socket,1,PETG,face_gauge.stl,dry_fit.3mf,Test threading and grip on the faucet with water off.
+Optional,Bearing gauge,1,PETG,fit_gauge.stl,Individual STL,Check rotor fit on shaft.
+Optional,Reach rotor,1,PETG,rotor_reach.stl,Individual STL,Replaces standard rotor. Jets at 4 and 10 degrees.
+Optional,Steep rotor,1,PETG,rotor_steep.stl,Individual STL,Replaces standard rotor. Jets at 14 and 22 degrees.
