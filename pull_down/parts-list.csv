@@ -1,10 +1,11 @@
 Group,Part,Quantity,Material,Specification,Source,Use
-Print,Screw collar,1,PETG,collar.stl,dry_fit.3mf,Print small opening down. Reuse on the final catcher.
-Print,Slotted grip,1,TPU (try 95A),liner.stl,liner_tpu.3mf,Print base down. Reuse on the final catcher.
-Print,Catcher and shaft,1,PETG,catcher.stl,rinser.3mf,Threaded body with eight bottom drains.
-Print,Standard rotor,1,PETG,rotor_standard.stl,rinser.3mf,Four jets at 8 and 16 degrees.
+Print,Screw collar,1,PETG,collar.stl,dry_fit.3mf,Print small opening down. Reuse on the body.
+Print,Slotted grip,1,TPU (try 95A),liner.stl,liner_tpu.3mf,Print fingers up. Align three tabs with the socket.
+Print,Inlet seat,1,TPU (try 95A),seat.stl,liner_tpu.3mf,Print wide foot down. Assumes 18 mm surround projecting 3 mm.
+Print,Body and shaft,1,PETG,catcher.stl,rinser.3mf,Print shaft tip down. Direct feed through the center bore.
+Print,Standard rotor,1,PETG,rotor_standard.stl,rinser.3mf,Four 2.8 mm jets at 16 and 22 degrees. Groove toward clip.
 Print,Snap clip,1,PETG,retainer.stl,rinser.3mf,Press sideways into the groove under the rotor.
-Test only,Test socket,1,PETG,face_gauge.stl,dry_fit.3mf,Test threading and grip on the faucet with water off.
-Optional,Bearing gauge,1,PETG,fit_gauge.stl,Individual STL,Check rotor fit on shaft.
-Optional,Reach rotor,1,PETG,rotor_reach.stl,Individual STL,Replaces standard rotor. Jets at 4 and 10 degrees.
-Optional,Steep rotor,1,PETG,rotor_steep.stl,Individual STL,Replaces standard rotor. Jets at 14 and 22 degrees.
+Test only,Test socket,1,PETG,face_gauge.stl,dry_fit.3mf,Check both the grip and inlet seat with water off.
+Optional,Bearing gauge,1,PETG,fit_gauge.stl,Individual STL,Check rotor clearance on shaft.
+Optional,Reach rotor,1,PETG,rotor_reach.stl,Individual STL,Four 2.8 mm jets at 8 and 16 degrees. Risk of overspray.
+Optional,Steep rotor,1,PETG,rotor_steep.stl,Individual STL,Four 2.8 mm jets at 20 and 25 degrees.

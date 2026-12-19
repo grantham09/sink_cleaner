@@ -11,7 +11,8 @@ OPEN_RADIUS = 23.7
 CONTACT_HEIGHT = 5.3
 FINGERS = 12
 FINGER_ARC = 22
-DRAIN_RADIUS = 20.35
+SEAT_FLOOR = -9.3
+PRELOAD = 0.3
 FLOOR = -4.3
 
 
@@ -36,9 +37,16 @@ def thread(cutter=False):
 
 
 def socket_profile():
-    """Shared seating recess and collar travel stop on the cup and test piece."""
+    """Identical threads, dry ledge and central inlet on both sockets.
+
+    The small TPU foot snaps behind the 18 mm throat. The water bore
+    narrows below its flat base. The shower nozzles clear the lower recess.
+    """
     return [(34.5,-19), (34.5,-18), (31.5,-18), (31.5,-2.5),
-            (31,-2), (28.15,-2), (28.15,FLOOR), (DRAIN_RADIUS,FLOOR)]
+            (31,-2), (28.15,-2), (28.15,FLOOR), (16.25,FLOOR),
+            (16.25,-10.5), (11.35,-10.5), (11.35,-7.2), (9,-7.2),
+            (9,-7.6), (9.8,-8.6), (9.8,SEAT_FLOOR), (6.3,SEAT_FLOOR),
+            (4.1,-12.6)]
 
 
 def keyed_body(body):
@@ -49,8 +57,26 @@ def keyed_body(body):
 
 
 def face_gauge():
-    """Use the production socket without the funnel to check fit and threading."""
-    return keyed_body(turned([*socket_profile(), (DRAIN_RADIUS,-19)]))
+    """Dry-fit socket including the seat pocket, with an open bottom."""
+    return keyed_body(turned([*socket_profile(), (4.1,-19)]))
+
+
+def seat(aerator, projection, fitted=False):
+    """Snap-in TPU face seal. Only its relaxed state is for printing.
+
+    The top annulus lands on the solid surround of the central aerator.
+    The fitted illustration shortens the flexible wall by PRELOAD.
+    """
+    if not (16 <= aerator <= 20 and 1.5 <= projection <= 4.5):
+        raise ValueError("Seat expects a 16–20 mm center rim projecting 1.5–4.5 mm")
+    lip = aerator/2 - 2
+    top = -projection + (0 if fitted else PRELOAD)
+    waist = -7.2 + 0.46*(top + 7.2)
+    return turned([
+        (6.3,SEAT_FLOOR), (9.5,SEAT_FLOOR), (9.5,-8.8),
+        (8.65,-7.8), (8.65,-7.2), (7.6,waist),
+        (lip+1.2,top), (lip,top), (6.4,waist), (6.3,-7.2),
+    ])
 
 
 def collar():
@@ -89,6 +115,13 @@ def liner(displacement=0):
                    (23.5,0), (18.4,0)])
     for a in (0, 120, 240):
         base += Rot(Z=a)*drill((27.25,0,FLOOR), (0,0,1), 3.4, 2.1)
+    # Interrupted ledge: the grip locates the outer rim without forming
+    # a second pressure seal around the entire spray head.
+    relief = revolve(Plane.XZ * Polygon(
+        (18,-2.2), (24,-2.2), (24,1), (18,1), align=None),
+        axis=Axis.Z, revolution_arc=14)
+    for a in range(0,360,60):
+        base -= Rot(Z=a-7)*relief
     d = displacement
     profile = [(26.05,-2.2), (27.65,-2.2), (27.65-0.60*d,2.8),
                (28.5-d,5.3), (28.5-d,6.5), (27.65-d,7.35),

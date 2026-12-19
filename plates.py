@@ -47,5 +47,5 @@ def plate(name, layout):
 
 if __name__ == '__main__':
     plate('dry_fit', [('face_gauge',46,90), ('collar',131,90)])
-    plate('liner_tpu', [('liner',90,90)])
+    plate('liner_tpu', [('liner',68,90), ('seat',126,90)])
     plate('rinser', [('catcher',54,90), ('rotor_standard',126,70), ('retainer',126,119)])

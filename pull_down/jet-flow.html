@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four-jet rinser · Spin and spray</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f6f5;color:#163b41;font:16px/1.5 system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:26px 16px}
+header{font-size:12px;letter-spacing:.14em;font-weight:750;color:#04716a}
+h1{margin:4px 0 8px;font-size:clamp(26px,5vw,36px);letter-spacing:-.03em}
+h2{font-size:19px;margin:0 0 8px}
+p{margin:7px 0 14px}
+section,details{background:white;border:1px solid #dbe8e6;border-radius:15px;padding:19px;margin:16px 0}
+label{display:block;margin-top:8px;font-weight:600}
+output{float:right;color:#006963}
+input{display:block;accent-color:#057975;margin:9px 0;width:100%}
+select{border-radius:6px;padding:5px;background:white;border:1px solid #acccca;font:inherit;color:inherit}
+button{float:right;background:none;border:none;cursor:pointer;color:#04716a;font:inherit;text-decoration:underline}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:7px 3px;text-align:right;border-bottom:1px solid #dfebea}
+th:first-child,td:first-child{text-align:left}
+#notice{padding:10px 12px;background:#fff1d7;border-radius:8px}
+summary{font-weight:650;cursor:pointer}
+small{display:block;font-size:14px;color:#426267}
+svg{width:100%;display:block;margin:0 auto}
+#near{font-weight:600;color:#165e60}
+@media(max-width:600px){.grid{grid-template-columns:1fr;gap:0}main{padding:17px 10px}section,details{padding:13px}td,th{font-size:13px}}
+</style>
+<main>
+<header>QUICK-RELEASE RINSER &nbsp; / &nbsp; FOUR 2.8 MM JETS</header>
+<h1>How spin changes the spray</h1>
+<p>The jets push the rotor in the opposite direction. At the same flow, the moving outlets cancel some sideways speed. The water still sprays outward and sweeps around the bowl.</p>
+<section>
+<button id="reset">Reset</button>
+<h2>Try a flow and rotor speed</h2>
+<div class="grid">
+<label>Total jet flow <output id="q"></output><input id="flow" type="range" min="0.5" max="2" step="0.05" value="1.5"></label>
+<label>Rotor speed <output id="rev"></output><input id="rpm" type="range" min="0" max="1400" step="25" value="600"></label>
+</div>
+<label>Rotor &nbsp;<select id="angle">
+<option value="16,22">Standard · 16° and 22°</option>
+<option value="8,16">Reach · 8° and 16°</option>
+<option value="20,25">Steep · 20° and 25°</option></select></label>
+<p><small>These inputs are examples. Use measured flow through all four jets, excluding leakage. Actual speed depends on friction and water delivery.</small></p>
+<p id="notice" hidden></p>
+<table><thead><tr><th id="pair">Flatter pair</th><th>Stopped</th><th id="rpmHead">Spinning</th></tr></thead><tbody id="rows"></tbody></table>
+</section>
+<section>
+<h2>Where will the water land?</h2>
+<label>Target &nbsp;<select id="wall">
+<option value="190.5">Near wall</option><option value="374.65">End wall</option>
+<option value="420.31">Corner</option></select></label>
+<svg viewBox="0 0 630 303" role="img" aria-label="Spray paths for both pairs of jets, with spinning and stopped rotor">
+<path d="M24 73H576" stroke="#82a5a1" stroke-dasharray="6 5"/>
+<path d="M24 256.5H552V73H611" fill="none" stroke="#90a8a7" stroke-width="8" stroke-linejoin="round"/>
+<text x="565" y="60" fill="#436667" font-size="17">Rim</text>
+<g id="paths" fill="none" stroke-linecap="round" stroke-width="4"></g>
+<text x="24" y="291" font-size="17" fill="#116f71" id="flat"></text>
+<text x="164" y="291" font-size="17" fill="#b05a18" id="steep"></text>
+<text x="340" y="291" font-size="17" fill="#546772">Dashed = stopped</text>
+</svg>
+<p id="near" aria-live="polite"></p>
+<small>Modeled from the center of a 29.5 × 15 × 8.5 inch bowl with the faucet face about 4 inches above the rim. The graph plots height against distance from the axis. Its scales differ.</small>
+</section>
+<details><summary>Compare a smaller outlet</summary>
+<div class="grid">
+<label>Example width <output id="w"></output><input id="size" type="range" min="2.1" max="2.75" value="2.6" step="0.05"></label>
+<label>Assumed flow loss <output id="drop"></output><input id="loss" type="range" min="0" max="50" step="1" value="10"></label></div>
+<table><thead><tr><th>Four outlets</th><th>Printed</th><th>Example</th></tr></thead><tbody id="comparison"></tbody></table>
+<p id="note"></p>
+<small>These speeds are relative to the outlet. The ideal pressure drop uses ½ρv² for a stationary nozzle before losses. It does not predict pressure in the attachment.</small>
+</details>
+<small>Each stream follows its bore through a 31 mm rotor. The 48° skew is measured at the inner mouth. The calculation includes the pointed roof, water flow, outlet motion and gravity. It assumes four open jets, equal flow, no air drag, no breakup and a vertical head. It cannot establish a safe working pressure.</small>
+</main>
+<script>
+const el=id=>document.getElementById(id),put=(id,s)=>el(id).textContent=s,fmt=x=>x.toFixed(2);
+const {PI,atan,sin,cos,tan,sqrt,hypot}=Math;
+const area=d=>d*d*(PI+1.12-atan(1.12)),speed=(flow,d)=>flow*63.0901964/area(d);
+const r=15.5,offset=10.12*sin(48*PI/180),chord=sqrt(r*r-offset*offset);
+const bore=chord-10.12*cos(48*PI/180);
+function stream(v,pitch,rpm) {
+  const p=pitch*PI/180, rim=2*PI*r*rpm/60000;
+  const out=v*cos(p)*chord/r, side=v*cos(p)*offset/r-rim, down=v*sin(p);
+  function depth(radius) {
+    const span=radius*radius-r*r,b=r*out;
+    const t=span/(sqrt(b*b+(out*out+side*side)*span)+b)/1000;
+    return bore*tan(p)+1000*t*down+4905*t*t-48.1;
+  }
+  return {out,side,down,rim,total:hypot(out,side,down),depth};
+}
+function draw() {
+  const q=+el('flow').value, rpm=+el('rpm').value, v=speed(q,2.8);
+  const pair=el('angle').value.split(',').map(Number);
+  const target=el('wall').selectedIndex===2?hypot(190.5,374.65):+el('wall').value;
+  const stopped=pair.map(p=>stream(v,p,0)),moving=pair.map(p=>stream(v,p,rpm));
+  const a=stopped[0],b=moving[0];
+  put('q',fmt(q)+' US GPM');put('rev',rpm+' RPM');put('rpmHead',rpm+' RPM');put('pair',pair[0]+'° pair');
+  const row=(name,x,y,u)=>'<tr><td>'+name+'</td><td>'+fmt(x)+' '+u+'</td><td>'+fmt(y)+' '+u+'</td></tr>';
+  el('rows').innerHTML=row('Rim speed',0,b.rim,'m/s')+row('Outward',a.out,b.out,'m/s')+
+    row('Sideways',a.side,b.side,'m/s')+row('Downward',a.down,b.down,'m/s')+row('Speed at exit',a.total,b.total,'m/s');
+  const idealLimit=(a.side+stopped[1].side)*0.5*60000/(2*PI*r);
+  el('notice').hidden=rpm<=idealLimit;
+  put('notice','This speed exceeds the ideal free-running estimate of '+Math.round(idealLimit)+' RPM for this flow with no inlet swirl. Reduce RPM for a water-driven example.');
+  let paths='';
+  for(const set of [stopped,moving]) set.forEach((jet,j)=>{
+    const color=j?'#c76c18':'#087b78';
+    let d='';
+    for(let i=0;i<=180;i++){
+      const f=i/180,z=jet.depth(r+(target-r)*f);
+      d+=(i?'L':'M')+(24+528*f).toFixed(1)+' '+(73+.85*Math.min(215.9,z)).toFixed(1);
+      if(z>=215.9) break;
+    }
+    paths+='<path d="'+d+'" stroke="'+color+'" '+(set===stopped?'opacity=".55" stroke-dasharray="6 7"':'')+'/>';
+  });
+  el('paths').innerHTML=paths;
+  put('flat',pair[0]+'° pair');put('steep',pair[1]+'° pair');
+  const desc=z=>z>=215.9?'hits the floor first':Math.abs(z).toFixed(1)+' mm '+(z<0?'above':'below')+' the rim';
+  put('near',moving.map((s,j)=>pair[j]+'° pair · '+desc(s.depth(target))).join('   /   '));
+  const d=+el('size').value,l=+el('loss').value/100,v2=speed(q*(1-l),d);
+  put('w',fmt(d)+' mm');put('drop',Math.round(l*100)+'%');
+  el('comparison').innerHTML=row('Jet width',2.8,d,'mm')+row('Total flow',q,q*(1-l),'GPM')+
+    row('Relative speed',v,v2,'m/s')+row('Ideal drop',500*v*v/6894.76,500*v2*v2/6894.76,'psi');
+  put('note','The smaller jets lose their speed advantage if the flow falls by '+(100*(1-area(d)/area(2.8))).toFixed(1)+'% or more.');
+}
+document.oninput=draw;
+el('reset').onclick=()=>{
+  document.querySelectorAll('input').forEach(e=>e.value=e.defaultValue);
+  document.querySelectorAll('select').forEach(e=>e.selectedIndex=0);
+  draw();
+};
+draw();
+</script>
+</html>

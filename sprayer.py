@@ -22,7 +22,7 @@ class Design:
     @property
     def jet_z(self):
         """Jet level above the bottom of the rotor, shared with its shaft."""
-        return 14 if self.rotor_r == 15.5 else 17
+        return 13 if self.rotor_r == 15.5 else 17
 
     def __post_init__(self):
         if not (0.08 <= self.gap <= 0.4 and 1.6 <= self.jet_d <= 2.8 and self.rotor_r in (15.5, 20)
@@ -40,6 +40,9 @@ def drill(start, direction, diameter, length):
     return Solid.make_cylinder(diameter / 2, length, Plane(origin=start, z_dir=direction))
 
 
+ROOF_SLOPE = 1.12
+
+
 def printable_bore(start, direction, diameter, length):
     """Keep a full round flow path with a self-supporting roof above it.
 
@@ -47,7 +50,7 @@ def printable_bore(start, direction, diameter, length):
     including for pitched jets. Both flanks are tangent to the circle.
     """
     radius = diameter / 2
-    slope = 1.12
+    slope = ROOF_SLOPE
     rise = radius / sqrt(1 + slope**2)
     left, right = (-slope*rise, rise), (slope*rise, rise)
     peak = (0, rise*(1 + slope**2))
@@ -98,7 +101,7 @@ def rotor(d):
     ] if d.rotor_r == 20 else [
         (r+0.4, 0), (12.6, 0), (12.6, 2.5), (12, 3.1), (12, 3.8), (12.6, 4.5),
         # Short upper bearing makes room for the catcher's printable taper.
-        (12.6, 5), (15.5, 8.45), (15.5, 17),
+        (12.6, 4.7), (15.5, 8.05), (15.5, 17),
         (12.6, 19.9), (12.6, 21.5), (r+0.15, 21.5), (r, 21.35), (r, 0.4)
     ])
     cut = printable_bore if d.rotor_r == 15.5 else drill
